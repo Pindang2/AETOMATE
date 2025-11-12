@@ -1,0 +1,6 @@
+.git
+.github
+node_modules
+install.bat
+install-exclude.txt
+goal.md

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AETOMATE Agent Console</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand__mark">AETOMATE</span>
+          <p class="brand__tagline">After Effects Automation Agent</p>
+        </div>
+        <div class="topbar__actions">
+          <div class="status-chip" id="status-indicator">MCP offline</div>
+          <button id="btn-reload" class="ghost-button">Reload Panel</button>
+        </div>
+      </header>
+      <main class="workspace">
+        <section class="panel panel--console">
+          <div class="panel__head">
+            <h2>Agent Console</h2>
+            <p>Chat with the automation agent to plan and execute After Effects workflows.</p>
+          </div>
+          <div id="log-stream" class="log-stream" aria-live="polite"></div>
+          <form id="agent-form" class="agent-form" autocomplete="off">
+            <label class="sr-only" for="prompt-input">Automation prompt</label>
+            <textarea
+              id="prompt-input"
+              name="prompt"
+              placeholder="Describe the After Effects task you want to automate..."
+              rows="4"
+              required
+            ></textarea>
+            <div class="agent-form__footer">
+              <div class="chip-group">
+                <span class="chip">evalscript</span>
+                <span class="chip">executejsx</span>
+                <span class="chip">makebackup</span>
+                <span class="chip">mcp_tool</span>
+              </div>
+              <button type="submit" class="primary-button">Send Prompt</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel panel--insights">
+          <div class="panel-block">
+            <div class="panel__head">
+              <h3>API Connectors</h3>
+              <p>Select which model endpoints the agent may use when orchestrating automation.</p>
+            </div>
+            <div class="api-grid" id="api-grid">
+              <div class="api-card" data-api="ollama" data-active="false">
+                <div class="api-card__head">
+                  <span class="api-badge api-badge--local">Ollama</span>
+                  <span class="api-state">Disabled</span>
+                </div>
+                <p class="api-description">Self-hosted models accessible via local or on-prem deployments.</p>
+                <div class="api-settings">
+                  <label>Endpoint
+                    <input type="text" class="api-endpoint" placeholder="http://127.0.0.1:11434/api/generate" />
+                  </label>
+                  <label>Model
+                    <input type="text" class="api-model" placeholder="model name (e.g. llama2)" />
+                  </label>
+                  <label>API Key (optional)
+                    <input type="password" class="api-key" placeholder="optional" />
+                  </label>
+                  <div class="api-settings__actions">
+                    <button class="save-api-config">Save</button>
+                    <button class="test-api-config">Test</button>
+                  </div>
+                </div>
+              </div>
+              <div class="api-card" data-api="openai" data-active="false">
+                <div class="api-card__head">
+                  <span class="api-badge">OpenAI</span>
+                  <span class="api-state">Disabled</span>
+                </div>
+                <p class="api-description">Connect to GPT-family endpoints for balanced reasoning and speed.</p>
+                <div class="api-settings">
+                  <label>Endpoint
+                    <input type="text" class="api-endpoint" placeholder="https://api.openai.com/v1/chat/completions" />
+                  </label>
+                  <label>Model
+                    <input type="text" class="api-model" placeholder="gpt-4o-mini" />
+                  </label>
+                  <label>API Key
+                    <input type="password" class="api-key" placeholder="sk-..." />
+                  </label>
+                  <div class="api-settings__actions">
+                    <button class="save-api-config">Save</button>
+                    <button class="test-api-config">Test</button>
+                  </div>
+                </div>
+              </div>
+              <div class="api-card" data-api="google" data-active="false">
+                <div class="api-card__head">
+                  <span class="api-badge">Google</span>
+                  <span class="api-state">Disabled</span>
+                </div>
+                <p class="api-description">Use Gemini or PaLM APIs for multimodal production workflows.</p>
+                <div class="api-settings">
+                  <label>Endpoint
+                    <input type="text" class="api-endpoint" placeholder="https://your-google-endpoint" />
+                  </label>
+                  <label>Model
+                    <input type="text" class="api-model" placeholder="model name" />
+                  </label>
+                  <label>API Key
+                    <input type="password" class="api-key" placeholder="API Key" />
+                  </label>
+                  <div class="api-settings__actions">
+                    <button class="save-api-config">Save</button>
+                    <button class="test-api-config">Test</button>
+                  </div>
+                </div>
+              </div>
+              <div class="api-card" data-api="grok" data-active="false">
+                <div class="api-card__head">
+                  <span class="api-badge">Grok</span>
+                  <span class="api-state">Disabled</span>
+                </div>
+                <p class="api-description">Route creative automation to Grok APIs when fast iteration is required.</p>
+                <div class="api-settings">
+                  <label>Endpoint
+                    <input type="text" class="api-endpoint" placeholder="https://grok-api.example/v1/generate" />
+                  </label>
+                  <label>Model
+                    <input type="text" class="api-model" placeholder="model" />
+                  </label>
+                  <label>API Key
+                    <input type="password" class="api-key" placeholder="API Key" />
+                  </label>
+                  <div class="api-settings__actions">
+                    <button class="save-api-config">Save</button>
+                    <button class="test-api-config">Test</button>
+                  </div>
+                </div>
+              </div>
+              <div class="api-card" data-api="claude" data-active="false">
+                <div class="api-card__head">
+                  <span class="api-badge">Claude</span>
+                  <span class="api-state">Disabled</span>
+                </div>
+                <p class="api-description">Employ Claude models for instruction-following and deep reviews.</p>
+                <div class="api-settings">
+                  <label>Endpoint
+                    <input type="text" class="api-endpoint" placeholder="https://api.anthropic.com/v1/claude" />
+                  </label>
+                  <label>Model
+                    <input type="text" class="api-model" placeholder="claude-2" />
+                  </label>
+                  <label>API Key
+                    <input type="password" class="api-key" placeholder="API Key" />
+                  </label>
+                  <div class="api-settings__actions">
+                    <button class="save-api-config">Save</button>
+                    <button class="test-api-config">Test</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-block">
+            <div class="panel__head panel__head--inline">
+              <h3>Project Snapshot</h3>
+              <button id="btn-collect-context" class="ghost-button">Refresh</button>
+            </div>
+            <dl class="snapshot" id="context-snapshot">
+              <div>
+                <dt>Active Composition</dt>
+                <dd>Not detected</dd>
+              </div>
+              <div>
+                <dt>Selected Layers</dt>
+                <dd>0 layers</dd>
+              </div>
+              <div>
+                <dt>Frame Rate</dt>
+                <dd>Unknown</dd>
+              </div>
+              <div>
+                <dt>Project Path</dt>
+                <dd>Unsaved</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="panel-block">
+            <div class="panel__head">
+              <h3>Safety &amp; Tools</h3>
+              <p>Run these utilities before executing mutating scripts.</p>
+            </div>
+            <div class="tool-grid">
+              <button id="btn-make-backup" class="secondary-button">Make Backup</button>
+              <button id="btn-save-project" class="secondary-button">Save Project</button>
+              <button id="btn-open-folder" class="secondary-button">Open Extension Folder</button>
+              <button id="btn-run-handshake" class="secondary-button">Verify Bridge</button>
+            </div>
+            <pre id="status" class="status-log">Awaiting instructions…</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="lib/CSInterface.js"></script>
+    <script src="js/cep-bridge.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
