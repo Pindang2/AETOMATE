@@ -44,7 +44,9 @@ function aetomate_collectContext() {
 
         return JSON.stringify(info);
     } catch (e) {
-        return JSON.stringify({ error: String(e) });
+        return JSON.stringify({
+            error: String(e)
+        });
     }
 }
 
@@ -83,8 +85,35 @@ function aetomate_saveProject() {
         }
 
         app.project.save();
-        return "Project saved.";
+        return "Project saved successfully.";
     } catch (e) {
-        return "Save failed: " + String(e);
+        return "Save error: " + String(e);
+    }
+}
+
+function aetomate_agentExecute(script) {
+    try {
+        // Execute script in the current scope (local to this function).
+        // This allows implicit return of the last expression (e.g. "var x=1; x")
+        // and prevents global scope pollution (vars stay local to this function).
+        var result = eval(script);
+
+        // If result is undefined, return a success message
+        if (typeof result === "undefined") {
+            return "Executed successfully (no return value).";
+        }
+
+        // Try to stringify if it's an object
+        if (typeof result === "object") {
+            try {
+                return JSON.stringify(result);
+            } catch (e) {
+                return String(result);
+            }
+        }
+
+        return String(result);
+    } catch (e) {
+        return "Error: " + String(e);
     }
 }

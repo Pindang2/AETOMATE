@@ -1,24 +1,24 @@
 (function (global) {
   const hasCEP = typeof window.__adobe_cep__ !== "undefined";
   const hasCSInterface = typeof global.CSInterface !== "undefined";
-  
+
   console.log("CEP Bridge initializing...");
   console.log("hasCEP:", hasCEP);
   console.log("hasCSInterface:", hasCSInterface);
-  
+
   const csInterface = hasCSInterface ? new global.CSInterface() : null;
-  
+
   if (csInterface) {
     console.log("CSInterface created successfully");
     console.log("Extension ID:", csInterface.getExtensionID());
-    
+
     // Load JSX file on startup
     const extensionPath = csInterface.getSystemPath("extension");
     const jsxPath = extensionPath + "/jsx/hostscript.jsx";
     console.log("Loading JSX file from:", jsxPath);
-    
+
     try {
-      csInterface.evalScript(`$.evalFile("${jsxPath}")`, function(result) {
+      csInterface.evalScript(`$.evalFile("${jsxPath}")`, function (result) {
         console.log("JSX file loaded:", result);
       });
     } catch (e) {
@@ -122,6 +122,24 @@
         if (callback) callback(String(err));
       }
     },
+    agentExecute(script, callback) {
+      if (!hasCEP) {
+        if (callback) callback("CEP unavailable (Browser Mode)");
+        return;
+      }
+      // Escape double quotes and backslashes for the eval string
+      const escaped = script.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
+      const call = `aetomate_agentExecute("${escaped}")`;
+
+      try {
+        global.__adobe_cep__.evalScript(call, (result) => {
+          if (callback) callback(result);
+        });
+      } catch (err) {
+        console.error("agentExecute error", err);
+        if (callback) callback("Bridge Error: " + String(err));
+      }
+    },
     revealExtensionFolder() {
       if (!csInterface) {
         console.error("CSInterface not available");
@@ -132,7 +150,7 @@
         // Get extension path using CSInterface
         const systemPath = csInterface.getSystemPath("extension");
         console.log("Extension path:", systemPath);
-        
+
         // Try to open in file explorer
         if (systemPath) {
           csInterface.openURLInDefaultBrowser("file:///" + systemPath);
@@ -141,7 +159,7 @@
       } catch (error) {
         console.error("Error opening folder:", error);
       }
-      
+
       return false;
     },
     addEventListener(name, handler) {
